@@ -93,6 +93,19 @@
         {% if profile and profile.resume %}
         <a class="resume-link" href="{{ profile.resume.url }}" rel="noopener noreferrer" target="_blank">
           <span class="resume-icon">PDF</span>
+          <span class="resume-copy"><strong>Resume</strong><small>Open the latest available Resume</small></span>
+          <span aria-hidden="true" class="resume-arrow">&#8599;</span>
+        </a>
+        {% else %}
+        <a class="resume-link" href="{% static 'portfolio/documents/Resume_Mridul_vPx388x.pdf' %}" rel="noopener noreferrer" target="_blank">
+          <span class="resume-icon">PDF</span>
+          <span class="resume-copy"><strong>Resume</strong><small>Open the latest available Resume</small></span>
+          <span aria-hidden="true" class="resume-arrow">&#8599;</span>
+        </a>
+        {% endif %}
+        {% if profile and profile.cv %}
+        <a class="resume-link" href="{{ profile.cv.url }}" rel="noopener noreferrer" target="_blank">
+          <span class="resume-icon">PDF</span>
           <span class="resume-copy"><strong>Curriculum vitae</strong><small>Open the latest available CV</small></span>
           <span aria-hidden="true" class="resume-arrow">&#8599;</span>
         </a>

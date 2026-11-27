@@ -16,6 +16,12 @@ class Profile(models.Model):
         blank=True,
         storage=RawUploadStorage(),
     )
+    cv = models.FileField(
+            upload_to="cvs/",
+            blank=True,
+            validators=[FileExtensionValidator(["pdf"])],
+            storage=RawUploadStorage(),
+        )
     portrait_primary = models.ImageField(
     upload_to="profile/portraits/",
     blank=True,
