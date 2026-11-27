@@ -16,6 +16,22 @@ from .models import (
 )
 
 
+def _build_skill_groups(skills):
+    """Group existing skills for the approved editorial capabilities layout."""
+    category_map = (
+        ("Programming", {"other"}),
+        ("Web development", {"frontend"}),
+        ("Backend and data", {"backend", "database"}),
+        ("Tools and testing", {"tools"}),
+    )
+    groups = []
+    for label, categories in category_map:
+        items = [skill for skill in skills if skill.category in categories]
+        if items:
+            groups.append({"label": label, "skills": items})
+    return groups
+
+
 @require_http_methods(["GET", "POST"])
 def home(request):
     form = ContactForm(request.POST or None)
@@ -25,9 +41,11 @@ def home(request):
         messages.success(request, "Thank you! Your message was saved successfully.")
         return HttpResponseRedirect(reverse("portfolio:home") + "#contact")
 
+    skills = list(Skill.objects.all())
     context = {
         "profile": Profile.objects.first(),
-        "skills": Skill.objects.all(),
+        "skills": skills,
+        "skill_groups": _build_skill_groups(skills),
         "projects": Project.objects.order_by("-featured", "order", "-id"),
         "experiences": Experience.objects.all(),
         "education_items": Education.objects.all(),

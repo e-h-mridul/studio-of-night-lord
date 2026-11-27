@@ -1,308 +1,240 @@
 {% extends "portfolio/base.html" %}
-{% block title %}Studio of Night Lord | Portfolio{% endblock %}
+{% load static %}
+
+{% block title %}Studio of Night Lord | Software Developer Portfolio{% endblock %}
 {% block content %}
-<section class="hero section" aria-labelledby="hero-heading">
-  <div class="hero-glow hero-glow-one"></div>
-  <div class="hero-glow hero-glow-two"></div>
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="eyebrow"><span class="status-dot"></span> {% if profile and profile.available_for_work %}Available
-        for opportunities{% else %}Welcome to my digital studio{% endif %}</span>
-      <p class="overline">FULL-STACK DEVELOPMENT · DESIGN · IDEAS</p>
-      <h1 id="hero-heading">Code after dark.<br><span>Ideas into impact.</span></h1>
-      <p class="hero-intro">I'm <strong>{% if profile %}{{ profile.full_name }}{% else %}Your Name{% endif %}</strong>{% if profile and profile.headline %}, {{ profile.headline }}{% endif %}. {% if profile and profile.introduction %}{{ profile.introduction }}{% else %}I build purposeful digital experiences, combining thoughtful design with reliable engineering.{% endif %}</p>
-      <div class="hero-actions">
-        <a class="button button-primary" href="#work">Explore projects <span aria-hidden="true">↗</span></a>
-        <a class="button button-outline" href="#contact">Get in touch</a>
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="container hero-shell">
+    <div class="hero-grid">
+      <div class="hero-copy" data-enter>
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-index">01</span><span>Software development / Portfolio</span></p>
+        <p class="availability-line">
+          {% if profile and profile.available_for_work %}
+          <span class="availability-mark" aria-hidden="true"></span> Open to opportunities
+          {% else %}
+          <span class="availability-mark is-muted" aria-hidden="true"></span> Currently focused on existing work
+          {% endif %}
+        </p>
+        <h1 id="hero-heading"><span>Software</span><span>built with <em>intent.</em></span></h1>
+        <p class="hero-intro">
+          I'm <strong>{% if profile %}{{ profile.full_name }}{% else %}Md. Eftekhar Hossain Mridul{% endif %}</strong>{% if profile and profile.headline %}, {{ profile.headline }}{% else %}, a software developer working across web applications, APIs and databases.{% endif %}
+        </p>
+        <div class="hero-meta">
+          <span>{% if profile and profile.location %}{{ profile.location }}{% else %}Dhaka, Bangladesh{% endif %}</span>
+          {% if education_items %}<span>{{ education_items.0.degree }} / {{ education_items.0.period }}</span>{% else %}<span>B.Sc. ICE / NSTU / 2026</span>{% endif %}
+        </div>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#contact">Contact me <span aria-hidden="true">&#8599;</span></a>
+          <a class="button button-quiet" href="#work">View selected work <span aria-hidden="true">&#8595;</span></a>
+        </div>
       </div>
-      <div class="hero-mini"><span class="hero-mini-line"></span> Crafting ideas into experiences</div>
+
+      <div class="hero-visual" data-enter data-enter-delay="140">
+        <div class="portrait-carousel"
+          data-portrait-carousel
+          data-primary-alt="Portrait of {% if profile %}{{ profile.full_name }}{% else %}Md. Eftekhar Hossain Mridul{% endif %}"
+          data-primary-src="{% if profile and profile.portrait_primary %}{{ profile.portrait_primary.url }}{% else %}{% static 'portfolio/images/portraits/portrait-primary.jpg.jpeg' %}{% endif %}"
+          data-secondary-alt="Second portrait of {% if profile %}{{ profile.full_name }}{% else %}Md. Eftekhar Hossain Mridul{% endif %}"
+          data-secondary-src="{% if profile and profile.portrait_secondary %}{{ profile.portrait_secondary.url }}{% else %}{% static 'portfolio/images/portraits/portrait-secondary.jpg.jpeg' %}{% endif %}">
+          <button aria-label="Open portrait of {% if profile %}{{ profile.full_name }}{% else %}Md. Eftekhar Hossain Mridul{% endif %}" class="portrait-stage" data-portrait-stage type="button">
+            <img alt="Portrait of {% if profile %}{{ profile.full_name }}{% else %}Md. Eftekhar Hossain Mridul{% endif %}" class="portrait-image" data-portrait-image decoding="async" fetchpriority="high" src="{% if profile and profile.portrait_primary %}{{ profile.portrait_primary.url }}{% else %}{% static 'portfolio/images/portraits/portrait-primary.jpg.jpeg' %}{% endif %}">
+            <span class="portrait-image-label"><span>Portrait / <b data-portrait-index>01</b></span><span>Open image <i aria-hidden="true">&#8599;</i></span></span>
+          </button>
+          <div class="portrait-controls">
+            <div class="portrait-control-group">
+              <span aria-live="polite" class="portrait-counter" data-portrait-counter>01 / 02</span>
+              <button aria-label="Previous portrait" class="portrait-control" data-portrait-prev type="button">&#8592;</button>
+              <button aria-label="Next portrait" class="portrait-control" data-portrait-next type="button">&#8594;</button>
+            </div>
+          </div>
+          <dialog aria-label="Portrait preview" class="portrait-dialog" data-portrait-dialog>
+            <button aria-label="Close portrait preview" class="portrait-dialog-close" data-portrait-close type="button">Close <span aria-hidden="true">&times;</span></button>
+            <img alt="Portrait preview" class="portrait-dialog-image" data-portrait-dialog-image src="{% if profile and profile.portrait_primary %}{{ profile.portrait_primary.url }}{% else %}{% static 'portfolio/images/portraits/portrait-primary.jpg.jpeg' %}{% endif %}">
+          </dialog>
+        </div>
+      </div>
     </div>
-    {% if profile and profile.portrait_primary %}
-      <div
-        class="portrait-carousel"
-        data-portrait-carousel
-        data-primary-src="{{ profile.portrait_primary.url }}"
-        data-secondary-src="{% if profile.portrait_secondary %}{{ profile.portrait_secondary.url }}{% endif %}"
-        data-primary-alt="Portrait of {{ profile.full_name }} wearing a dark blazer"
-        data-secondary-alt="Portrait of {{ profile.full_name }} wearing a white shirt and glasses"
-      >
+    <div class="hero-footer-line">
+      <span>Selected work, experience and learning</span>
+      <a href="#about">Scroll to continue <span aria-hidden="true">&#8595;</span></a>
+    </div>
+  </div>
+</section>
 
-        <div
-          class="portrait-stage"
-          data-portrait-stage
-          tabindex="0"
-          role="group"
-          aria-label="Portrait gallery. Use the left and right arrow keys to change photos."
-        >
-          <img
-            class="portrait-image"
-            data-portrait-image
-            src="{{ profile.portrait_primary.url }}"
-            alt="Portrait of {{ profile.full_name }} wearing a dark blazer"
-          >
-
-          <span class="portrait-hover-label" aria-hidden="true">
-            Hover to explore ↗
-          </span>
+<section class="section section-about" id="about" aria-labelledby="about-heading">
+  <div class="container">
+    <div class="section-topline">
+      <p class="eyebrow"><span class="eyebrow-index">02</span><span>About</span></p>
+      <span class="section-reference">The person behind the work</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-heading">
+        <h2 id="about-heading">A developer's<br>point of <em>view.</em></h2>
+        <p class="about-heading-note">Curiosity, engineering and practical problem-solving.</p>
+      </div>
+      <div class="about-content">
+        {% if profile and profile.introduction %}
+        <p class="about-lead">{{ profile.introduction }}</p>
+        {% else %}
+        <p class="about-lead">A recent Information and Communication Engineering graduate from Noakhali Science and Technology University, working with Python, Django, JavaScript and web technologies.</p>
+        {% endif %}
+        <div class="readable-copy">
+          {% if profile and profile.about %}
+          {{ profile.about|linebreaks }}
+          {% else %}
+          <p>My work includes web applications, database-backed systems and API integration. I am interested in building software that solves practical problems and is straightforward to use.</p>
+          <p>Recent projects include FarmQA, an agriculture advisory platform developed as a final-year project, and this portfolio website.</p>
+          {% endif %}
         </div>
-
-        <div class="portrait-controls">
-          <button
-            class="portrait-control"
-            type="button"
-            data-portrait-prev
-            aria-label="Previous portrait"
-          >←</button>
-
-          <span class="portrait-counter" data-portrait-counter aria-live="polite">
-            01 / {% if profile.portrait_secondary %}02{% else %}01{% endif %}
-          </span>
-
-          <button
-            class="portrait-control"
-            type="button"
-            data-portrait-next
-            aria-label="Next portrait"
-            {% if not profile.portrait_secondary %}disabled{% endif %}
-          >→</button>
+        <div class="about-details">
+          <div><span>Based in</span><strong>{% if profile and profile.location %}{{ profile.location }}{% else %}Dhaka, Bangladesh{% endif %}</strong></div>
+          <div><span>Focus</span><strong>Python / Django / Web development</strong></div>
         </div>
+        {% if profile and profile.resume %}
+        <a class="resume-link" href="{{ profile.resume.url }}" rel="noopener noreferrer" target="_blank">
+          <span class="resume-icon">PDF</span>
+          <span class="resume-copy"><strong>Curriculum vitae</strong><small>Open the latest available CV</small></span>
+          <span aria-hidden="true" class="resume-arrow">&#8599;</span>
+        </a>
+        {% else %}
+        <a class="resume-link" href="{% static 'portfolio/documents/CV_Mridul_vPx388x.pdf' %}" rel="noopener noreferrer" target="_blank">
+          <span class="resume-icon">PDF</span>
+          <span class="resume-copy"><strong>Curriculum vitae</strong><small>Open the latest available CV</small></span>
+          <span aria-hidden="true" class="resume-arrow">&#8599;</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
 
-        <div
-          class="portrait-preview"
-          data-portrait-preview
-          aria-hidden="true"
-          hidden
-        >
-          <button
-            class="portrait-preview-backdrop"
-            type="button"
-            data-portrait-close
-            aria-label="Close enlarged portrait"
-            tabindex="-1"
-          ></button>
+<section class="section section-skills" id="skills" aria-labelledby="skills-heading">
+  <div class="container">
+    <div class="section-topline">
+      <p class="eyebrow"><span class="eyebrow-index">03</span><span>Capabilities</span></p>
+      <span class="section-reference">Tools and technologies</span>
+    </div>
+    <div class="skills-heading-row">
+      <h2 id="skills-heading">The working <em>toolkit.</em></h2>
+      <p class="section-intro">A practical set of languages, frameworks and tools used across academic and personal projects.</p>
+    </div>
+    <div class="skill-groups">
+      {% for group in skill_groups %}
+      <div class="skill-group">
+        <span class="skill-category">{{ group.label }}</span>
+        <p>{% for skill in group.skills %}{{ skill.name }}{% if not forloop.last %} <span>/</span> {% endif %}{% endfor %}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
-          <div
-            class="portrait-preview-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Enlarged portrait preview"
-          >
-            <button
-              class="portrait-preview-close"
-              type="button"
-              data-portrait-close
-              aria-label="Close preview"
-            >×</button>
-
-            <img
-              class="portrait-preview-image"
-              data-portrait-preview-image
-              src="{{ profile.portrait_primary.url }}"
-              alt="Portrait of {{ profile.full_name }} wearing a dark blazer"
-            >
-
-            <p class="portrait-preview-hint">
-              Move away or press Escape to close
-            </p>
+<section class="section section-work" id="work" aria-labelledby="work-heading">
+  <div class="container">
+    <div class="section-topline">
+      <p class="eyebrow"><span class="eyebrow-index">04</span><span>Selected work</span></p>
+      <span class="section-reference">A record of things built</span>
+    </div>
+    <div class="work-heading-row">
+      <h2 id="work-heading">Projects with a <em>purpose.</em></h2>
+      <p class="section-intro">Academic and independent work across web development, data and application design.</p>
+    </div>
+    <div aria-label="Selected projects" class="project-grid project-gallery">
+      {% for project in projects %}
+      <a aria-label="Open {{ project.title }} project details" class="project-card project-card-link" href="{% url 'portfolio:project_detail' slug=project.slug %}">
+        {% if project.image %}
+        <div aria-hidden="true" class="project-art project-art-image">
+          <img alt="" decoding="async" loading="lazy" src="{{ project.image.url }}">
+        </div>
+        {% else %}
+        <div aria-hidden="true" class="project-art {% if project.slug == 'farmqa' %}project-art-farmqa{% elif project.slug == 'studio-of-night-lord' %}project-art-portfolio{% else %}project-art-generic{% endif %}">
+          <div class="project-type-cover">
+            {% if project.slug == 'farmqa' %}
+            <span class="farmqa-mark">F<span>Q</span></span>
+            {% elif project.slug == 'studio-of-night-lord' %}
+            <span class="nightlord-mark">NL</span>
+            {% else %}
+            <span class="project-cover-title">{{ project.title }}</span>
+            {% endif %}
           </div>
         </div>
-
-      </div>
-    {% else %}
-    <div class="hero-art" aria-label="Decorative geometric monogram artwork" role="img">
-      <div class="art-orbit orbit-one"></div>
-      <div class="art-orbit orbit-two"></div>
-      <div class="art-square square-one"></div>
-      <div class="art-square square-two"></div>
-      <div class="art-core"><span class="art-n">N</span><span class="art-dot">.</span></div>
-      <div class="art-tiny art-tiny-one"></div>
-      <div class="art-tiny art-tiny-two"></div>
-      <span class="art-caption art-caption-top">EST. AFTER DARK</span>
-      <span class="art-caption art-caption-bottom">STUDIO / 001</span>
-    </div>
-    {% endif %}
-  </div>
-  <div class="container hero-bottom"><span>SCROLL TO DISCOVER</span><span class="scroll-line"
-      aria-hidden="true"></span><span>01 / THE STUDIO</span></div>
-</section>
-
-<section class="section section-alt" id="about" aria-labelledby="about-heading">
-  <div class="container two-column">
-    <div>
-      <p class="section-kicker">01 / ABOUT ME</p>
-      <h2 id="about-heading">The person <span>behind the projects.</span></h2>
-    </div>
-
-    <div class="section-prose">
-      {% if profile and profile.about %}
-        <div class="readable-copy">{{ profile.about|linebreaks }}</div>
-      {% else %}
-        <p>
-          Welcome to Studio of Night Lord. This space brings together
-          engineering, creativity, and curiosity.
-        </p>
-      {% endif %}
-
-      {% if profile and profile.location %}
-        <p class="detail-line">⌁ Based in {{ profile.location }}</p>
-      {% endif %}
-
-      {% if profile and profile.resume %}
-      <a class="resume-card" href="{{ profile.resume.url }}" target="_blank" rel="noopener noreferrer"
-        aria-label="View resume PDF in a new tab">
-        <span class="resume-card-icon" aria-hidden="true">
-          <span>PDF</span>
-        </span>
-        <span class="resume-card-content">
-          <strong>My resume</strong>
-          <small>PDF document · View online</small>
-          <span class="resume-card-action">View resume ↗</span>
-        </span>
-        <span class="resume-card-arrow" aria-hidden="true">↗</span>
+        {% endif %}
+        <h3 class="project-gallery-title">{{ project.title }}</h3>
       </a>
-      {% endif %}
-    </div>
-  </div>
-</section>
-
-<section class="section" id="skills" aria-labelledby="skills-heading">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="section-kicker">02 / THE TOOLKIT</p>
-        <h2 id="skills-heading">Skills & <span>technologies.</span></h2>
-      </div>
-      <p class="section-aside">Tools I use to turn complex problems into straightforward solutions.</p>
-    </div>
-    <div class="skill-grid">
-      {% for skill in skills %}
-      <div class="skill-pill"><span class="skill-icon" aria-hidden="true">✦</span>
-        <div><strong>{{ skill.name }}</strong><small>{{ skill.get_category_display }}</small></div>
-      </div>
-      {% empty %}
-      <p class="empty-state">Add your first skills in Django Admin to display them here.</p>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<section class="section section-alt" id="work" aria-labelledby="work-heading">
+<section class="section section-journey" id="journey" aria-labelledby="journey-heading">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="section-kicker">03 / SELECTED WORK</p>
-        <h2 id="work-heading">Built with <span>intention.</span></h2>
-      </div>
-      <div class="section-head-actions">
-        <p class="section-aside">A selection of projects, experiments, and ideas brought to life.</p>
-        <div class="rail-controls" data-rail-controls="projects" hidden>
-          <button class="rail-control" type="button" data-rail-prev aria-label="Scroll projects left" disabled>←</button>
-          <button class="rail-control" type="button" data-rail-next aria-label="Scroll projects right" disabled>→</button>
-        </div>
-      </div>
+    <div class="section-topline">
+      <p class="eyebrow"><span class="eyebrow-index">05</span><span>Journey</span></p>
+      <span class="section-reference">Education and experience</span>
     </div>
-    <div class="project-grid content-rail" id="project-rail" data-content-rail="projects" tabindex="0" role="region" aria-label="Project cards. Use left and right arrow keys to scroll horizontally.">
-      {% for project in projects %}
-      <article class="project-card">
-        <a class="project-picture" href="{% url 'portfolio:project_detail' project.slug %}"
-          aria-label="View {{ project.title }}">
-          {% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }} project preview"
-            loading="lazy">
-          {% else %}<div class="project-placeholder"><span>{{ project.title|first|upper }}</span><span
-              class="project-placeholder-accent">✧</span></div>{% endif %}
-          {% if project.featured %}<span class="featured-chip">FEATURED</span>{% endif %}
-        </a>
-        <div class="project-content">
-          <div class="project-topline"><span>PROJECT / {{ forloop.counter|stringformat:"02d" }}</span><span
-              class="project-arrow" aria-hidden="true">↗</span></div>
-          <h3><a href="{% url 'portfolio:project_detail' project.slug %}">{{ project.title }}</a></h3>
-          <p>{{ project.summary }}</p>
-          {% if project.technologies %}<div class="tech-label">{{ project.technologies }}</div>{% endif %}
-        </div>
-      </article>
-      {% empty %}
-      <div class="empty-state empty-card">Your project collection starts here. Add a project in Django Admin and it will
-        appear automatically.</div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section" id="journey" aria-labelledby="journey-heading">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="section-kicker">04 / BACKGROUND</p>
-        <h2 id="journey-heading">The journey <span>so far.</span></h2>
-      </div>
-      <p class="section-aside">Experience, learning, and milestones along the way.</p>
+    <div class="journey-heading-row">
+      <h2 id="journey-heading">Learning through <em>practice.</em></h2>
+      <p class="section-intro">A record of academic study, training and professional development.</p>
     </div>
     <div class="journey-grid">
-      <div class="journey-panel">
-        <h3>Experience <span>↗</span></h3>
-        {% for item in experiences %}<div class="timeline-item">
-          <h4>{{ item.role }}</h4>
-          <p class="timeline-meta">{{ item.company }}{% if item.start_date %} · {{ item.start_date|date:"M Y" }} — {% if item.end_date %}{{ item.end_date|date:"M Y" }}{% else %}Present{% endif %}{% endif %}</p>{% if item.description %}<p>{{ item.description|truncatewords:35 }}</p>{% endif %}
-        </div>
-        {% empty %}<p class="empty-state">Work experience will appear here.</p>{% endfor %}
+      <div class="journey-column">
+        <h3>Experience</h3>
+        {% for item in experiences %}
+        <article class="timeline-item">
+          <span class="timeline-date">{% if item.start_date %}{{ item.start_date|date:"M Y" }}{% endif %}{% if item.end_date %} - {{ item.end_date|date:"M Y" }}{% endif %}</span>
+          <div>
+            <h4>{{ item.role }}</h4>
+            <p class="timeline-place">{{ item.company }}</p>
+            {% if item.description %}<p class="timeline-description">{{ item.description }}</p>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
       </div>
-      <div class="journey-panel">
-        <h3>Education <span>↗</span></h3>
-        {% for item in education_items %}<div class="timeline-item">
-          <h4>{{ item.degree }}</h4>
-          <p class="timeline-meta">{{ item.institution }}{% if item.period %} · {{ item.period }}{% endif %}</p>{% if item.description %}<p>{{ item.description|truncatewords:35 }}</p>{% endif %}
-        </div>
-        {% empty %}<p class="empty-state">Education details will appear here.</p>{% endfor %}
+      <div class="journey-column">
+        <h3>Education</h3>
+        {% for item in education_items %}
+        <article class="timeline-item">
+          <span class="timeline-date">{{ item.period }}</span>
+          <div>
+            <h4>{{ item.degree }}</h4>
+            <p class="timeline-place">{{ item.institution }}</p>
+            {% if item.description %}<p class="timeline-description">{{ item.description }}</p>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
       </div>
     </div>
+
     {% if certifications %}
-    <div class="certifications">
+    <div class="certifications-block">
       <div class="certifications-heading">
-        <h3>Certifications & recognition</h3>
-        <div class="rail-controls" data-rail-controls="certifications" hidden>
-          <button class="rail-control" type="button" data-rail-prev aria-label="Scroll certifications left" disabled>←</button>
-          <button class="rail-control" type="button" data-rail-next aria-label="Scroll certifications right" disabled>→</button>
-        </div>
+        <h3>Certificates and recognition</h3>
+        <span class="cert-scroll-hint">Selected records &#183; Scroll to explore &#8596;</span>
       </div>
-
-      <div class="cert-grid content-rail" id="certification-rail" data-content-rail="certifications" tabindex="0" role="region" aria-label="Certification cards. Use left and right arrow keys to scroll horizontally.">
+      <div aria-label="Certificates and recognition. Scroll horizontally to view all certificates." class="cert-grid" id="certificate-rail" role="region" tabindex="0">
         {% for certificate in certifications %}
-        <div class="cert-item">
-
+        <article class="cert-item{% if not certificate.image %} cert-item-text{% endif %}">
           {% if certificate.image %}
-          <a href="{{ certificate.image.url }}" target="_blank" rel="noopener noreferrer">
-            <img class="cert-preview" src="{{ certificate.image.url }}" alt="{{ certificate.title }} certificate"
-              loading="lazy">
+          <a class="cert-media" href="{{ certificate.image.url }}" rel="noopener noreferrer" target="_blank" aria-label="View {{ certificate.title }} certificate image">
+            <img alt="{{ certificate.title }} certificate from {{ certificate.issuer }}" loading="lazy" decoding="async" src="{{ certificate.image.url }}">
           </a>
           {% else %}
-          <span class="cert-icon">✳</span>
-          {% endif %}
-
-          <div>
-            <strong>{{ certificate.title }}</strong>
-            <small>
-              {{ certificate.issuer }}
-              {% if certificate.year %}
-              · {{ certificate.year }}
-              {% endif %}
-            </small>
-
-            <p class="cert-links">
-              {% if certificate.pdf_file %}
-              <a href="{{ certificate.pdf_file.url }}" target="_blank" rel="noopener noreferrer">
-                View PDF ↗
-              </a>
-              {% endif %}
-
-              {% if certificate.credential_url %}
-              <a href="{{ certificate.credential_url }}" target="_blank" rel="noopener noreferrer">
-                Verify credential ↗
-              </a>
-              {% endif %}
-            </p>
+          <div class="cert-media cert-media-document">
+            <span>{{ certificate.issuer }}</span>
+            <b>{{ certificate.title }}</b>
           </div>
-
-        </div>
+          {% endif %}
+          <div class="cert-content">
+            <strong>{{ certificate.title }}</strong>
+            <small>{{ certificate.issuer }}{% if certificate.year %} / {{ certificate.year }}{% endif %}</small>
+            {% if certificate.pdf_file or certificate.credential_url %}
+            <div class="cert-links">
+              {% if certificate.pdf_file %}<a href="{{ certificate.pdf_file.url }}" rel="noopener noreferrer" target="_blank">View PDF &#8599;</a>{% endif %}
+              {% if certificate.credential_url %}<a href="{{ certificate.credential_url }}" rel="noopener noreferrer" target="_blank">Verify credential &#8599;</a>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
         {% endfor %}
       </div>
     </div>
@@ -310,55 +242,70 @@
   </div>
 </section>
 
-<section class="section section-alt contact-section" id="contact" aria-labelledby="contact-heading">
-  <div class="container contact-grid">
-    <div>
-      <p class="section-kicker">05 / LET'S CONNECT</p>
-      <h2 id="contact-heading">Have an idea?<br><span>Let's build it.</span></h2>
-      <p class="contact-intro">Questions, collaborations, or a project in mind? Send a message. I'll be glad to hear
-        from you.</p>
-      {% if profile and profile.email %}<a class="contact-email" href="mailto:{{ profile.email }}">{{ profile.email }}
-        ↗</a>{% endif %}
-      <div class="social-list">{% if profile and profile.github_url %}<a href="{{ profile.github_url }}" target="_blank"
-          rel="noopener noreferrer">GitHub ↗</a>{% endif %}{% if profile and profile.linkedin_url %}<a
-          href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>{% endif %}{% for link in social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.platform }} ↗</a>{% endfor %}</div>
+<section class="section section-contact" id="contact" aria-labelledby="contact-heading">
+  <div class="container">
+    <div class="section-topline">
+      <p class="eyebrow"><span class="eyebrow-index">06</span><span>Contact</span></p>
+      <span class="section-reference">Start a conversation</span>
     </div>
-    <div class="contact-form-card">
-      <h3>Send a message</h3>
-      <p>Fill out the form and your message will be saved securely in the portfolio database.</p>
-      {% if messages %}{% for message in messages %}<p class="form-notice" role="status">{{ message }}</p>{% endfor %}{% endif %}
-      <form method="post" action="{% url 'portfolio:home' %}#contact">
-        {% csrf_token %}
-        {{ form.website }}
-        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
-        <div class="form-row">
-          <div class="form-field">
-            <label for="{{ form.name.id_for_label }}">Your name</label>
-            {{ form.name }}
-            {{ form.name.errors }}
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <h2 id="contact-heading">Have a project<br>in <em>mind?</em></h2>
+        <p class="contact-intro">For opportunities, collaborations or questions about my work, send a message or reach me by email.</p>
+        {% if profile and profile.email %}
+        <a class="contact-email" href="mailto:{{ profile.email }}">{{ profile.email }} <span aria-hidden="true">&#8599;</span></a>
+        {% else %}
+        <a class="contact-email" href="mailto:mridul.hossainict@gmail.com">mridul.hossainict@gmail.com <span aria-hidden="true">&#8599;</span></a>
+        {% endif %}
+        <div class="social-list">
+          {% if social_links %}
+            {% for link in social_links %}
+            <a href="{{ link.url }}" rel="noopener noreferrer" target="_blank">{{ link.platform }} <span aria-hidden="true">&#8599;</span></a>
+            {% endfor %}
+          {% else %}
+            {% if profile and profile.github_url %}<a href="{{ profile.github_url }}" rel="noopener noreferrer" target="_blank">GitHub <span aria-hidden="true">&#8599;</span></a>{% endif %}
+            {% if profile and profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" rel="noopener noreferrer" target="_blank">LinkedIn <span aria-hidden="true">&#8599;</span></a>{% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="contact-form-card">
+        <div class="contact-form-heading">
+          <h3>Send a message</h3>
+          <p>Your message will be saved in the portfolio database.</p>
+        </div>
+        {% if messages %}
+          {% for message in messages %}<p class="form-notice" role="status" aria-live="polite">{{ message }}</p>{% endfor %}
+        {% endif %}
+        <form method="post" action="{% url 'portfolio:home' %}#contact">
+          {% csrf_token %}
+          {{ form.website }}
+          {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="form-row">
+            <div class="form-field{% if form.name.errors %} has-error{% endif %}">
+              <label for="{{ form.name.id_for_label }}">Your name <span class="required-mark" aria-hidden="true">*</span></label>
+              {{ form.name }}
+              {{ form.name.errors }}
+            </div>
+            <div class="form-field{% if form.email.errors %} has-error{% endif %}">
+              <label for="{{ form.email.id_for_label }}">Email address <span class="required-mark" aria-hidden="true">*</span></label>
+              {{ form.email }}
+              {{ form.email.errors }}
+            </div>
           </div>
-
-          <div class="form-field">
-            <label for="{{ form.email.id_for_label }}">Email address</label>
-            {{ form.email }}
-            {{ form.email.errors }}
+          <div class="form-field{% if form.subject.errors %} has-error{% endif %}">
+            <label for="{{ form.subject.id_for_label }}">Subject <span class="required-mark" aria-hidden="true">*</span></label>
+            {{ form.subject }}
+            {{ form.subject.errors }}
           </div>
-        </div>
-
-        <div class="form-field">
-          <label for="{{ form.subject.id_for_label }}">Subject</label>
-          {{ form.subject }}
-          {{ form.subject.errors }}
-        </div>
-
-        <div class="form-field">
-          <label for="{{ form.message.id_for_label }}">Message</label>
-          {{ form.message }}
-          {{ form.message.errors }}
-        </div>
-        <button class="button button-primary button-submit" type="submit">Send message <span
-            aria-hidden="true">↗</span></button>
-      </form>
+          <div class="form-field{% if form.message.errors %} has-error{% endif %}">
+            <label for="{{ form.message.id_for_label }}">Message <span class="required-mark" aria-hidden="true">*</span></label>
+            {{ form.message }}
+            {{ form.message.errors }}
+          </div>
+          <button class="button button-primary button-submit" type="submit">Send message <span aria-hidden="true">&#8599;</span></button>
+        </form>
+      </div>
     </div>
   </div>
 </section>

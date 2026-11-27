@@ -1,422 +1,280 @@
-/* Studio of Night Lord — navigation, rails, and accessible motion */
-
 (() => {
-  const button = document.querySelector(".menu-toggle");
-  const menu = document.querySelector(".site-nav");
+  'use strict';
 
-  if (button && menu) {
-    const closeMenu = () => {
-      menu.classList.remove("is-open");
-      button.setAttribute("aria-expanded", "false");
-    };
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const menuToggle = document.querySelector('.menu-toggle');
+  const siteNav = document.querySelector('#site-navigation');
+  const mobileQuery = window.matchMedia('(max-width: 760px)');
 
-    button.addEventListener("click", () => {
-      const open = menu.classList.toggle("is-open");
-      button.setAttribute("aria-expanded", String(open));
-    });
+  const closeMenu = (restoreFocus = false) => {
+    if (!menuToggle || !siteNav) return;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open navigation');
+    siteNav.classList.remove('is-open');
+    document.body.classList.remove('menu-open');
+    if (restoreFocus) menuToggle.focus();
+  };
 
-    menu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
-  }
-})();
-
-/* Horizontal project and certification rails. */
-document.querySelectorAll("[data-content-rail]").forEach((rail) => {
-  const railName = rail.dataset.contentRail;
-  const controls = document.querySelector(`[data-rail-controls="${railName}"]`);
-  const previousButton = controls?.querySelector("[data-rail-prev]");
-  const nextButton = controls?.querySelector("[data-rail-next]");
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  const cards = Array.from(
-    rail.querySelectorAll(":scope > .project-card, :scope > .cert-item"),
-  );
-
-  function updateRailControls() {
-    const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
-    const hasOverflow = maxScroll > 4;
-
-    if (controls) controls.hidden = !hasOverflow;
-
-    if (previousButton) {
-      previousButton.disabled = !hasOverflow || rail.scrollLeft <= 3;
-    }
-
-    if (nextButton) {
-      nextButton.disabled = !hasOverflow || rail.scrollLeft >= maxScroll - 3;
-    }
-  }
-
-  function scrollOneCard(direction) {
-    const firstCard = cards[0];
-    const gap = parseFloat(getComputedStyle(rail).gap) || 20;
-    const distance = firstCard
-      ? firstCard.getBoundingClientRect().width + gap
-      : rail.clientWidth * 0.8;
-
-    rail.scrollBy({
-      left: direction * distance,
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-  }
-
-  previousButton?.addEventListener("click", () => scrollOneCard(-1));
-  nextButton?.addEventListener("click", () => scrollOneCard(1));
-
-  rail.addEventListener("scroll", updateRailControls, {
-    passive: true,
-  });
-
-  rail.addEventListener("keydown", (event) => {
-    if (event.target !== rail) return;
-
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      scrollOneCard(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      scrollOneCard(1);
-    }
-  });
-
-  /* Shift + mouse wheel supports horizontal movement. */
-  rail.addEventListener(
-    "wheel",
-    (event) => {
-      if (!event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+  if (menuToggle && siteNav) {
+    menuToggle.addEventListener('click', () => {
+      const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+      if (isOpen) {
+        closeMenu();
         return;
       }
 
-      event.preventDefault();
-      rail.scrollBy({
-        left: event.deltaY,
-        behavior: "auto",
-      });
-    },
-    { passive: false },
-  );
+      menuToggle.setAttribute('aria-expanded', 'true');
+      menuToggle.setAttribute('aria-label', 'Close navigation');
+      siteNav.classList.add('is-open');
+      document.body.classList.add('menu-open');
+      const firstLink = siteNav.querySelector('a');
+      if (mobileQuery.matches && firstLink) firstLink.focus();
+    });
 
-  rail.querySelectorAll("img").forEach((image) => {
-    image.addEventListener("load", updateRailControls);
-    image.addEventListener("error", updateRailControls);
-  });
+    siteNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => closeMenu());
+    });
 
-  /* Animate cards as they enter and leave the horizontal rail. */
-  if (!reducedMotion && "IntersectionObserver" in window && cards.length) {
-    document.documentElement.classList.add("js-rail-motion-enabled");
-
-    const railObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const card = entry.target;
-
-          if (entry.isIntersecting) {
-            card.classList.remove("is-rail-exiting");
-            card.classList.add("is-rail-visible");
-          } else if (card.dataset.railSeen === "true") {
-            card.classList.remove("is-rail-visible");
-            card.classList.add("is-rail-exiting");
-          }
-
-          if (entry.isIntersecting) {
-            card.dataset.railSeen = "true";
-          }
-        });
-      },
-      {
-        root: rail,
-        threshold: 0.18,
-        rootMargin: "0px -4% 0px -4%",
-      },
-    );
-
-    cards.forEach((card) => railObserver.observe(card));
-  }
-
-  if ("ResizeObserver" in window) {
-    const resizeObserver = new ResizeObserver(updateRailControls);
-    resizeObserver.observe(rail);
-
-    cards.forEach((card) => resizeObserver.observe(card));
-  } else {
-    window.addEventListener("resize", updateRailControls);
-  }
-
-  requestAnimationFrame(updateRailControls);
-  window.addEventListener("load", updateRailControls, {
-    once: true,
-  });
-});
-
-/* Portrait carousel: crossfade between images while preserving keyboard/touch controls. */
-document.querySelectorAll("[data-portrait-carousel]").forEach((carousel) => {
-  const stage = carousel.querySelector("[data-portrait-stage]");
-  const image = carousel.querySelector("[data-portrait-image]");
-  const counter = carousel.querySelector("[data-portrait-counter]");
-  const previousButton = carousel.querySelector("[data-portrait-prev]");
-  const nextButton = carousel.querySelector("[data-portrait-next]");
-  const preview = carousel.querySelector("[data-portrait-preview]");
-  const previewImage = carousel.querySelector("[data-portrait-preview-image]");
-  const closeButtons = carousel.querySelectorAll("[data-portrait-close]");
-  const closeButton = carousel.querySelector(".portrait-preview-close");
-
-  if (
-    !stage ||
-    !image ||
-    !counter ||
-    !previousButton ||
-    !nextButton ||
-    !preview ||
-    !previewImage ||
-    !closeButton
-  ) {
-    return;
-  }
-
-  const photos = [
-    { src: carousel.dataset.primarySrc, alt: carousel.dataset.primaryAlt },
-    { src: carousel.dataset.secondarySrc, alt: carousel.dataset.secondaryAlt },
-  ].filter((photo) => photo.src);
-
-  if (!photos.length) return;
-
-  // Preload the alternate portrait so the crossfade feels responsive.
-  photos.forEach((photo) => {
-    const preload = new Image();
-    preload.src = photo.src;
-  });
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  let currentIndex = 0;
-  let requestedIndex = 0;
-  let transitionTimer = null;
-  let transitionToken = 0;
-  let previousFocus = null;
-  let startX = 0;
-  let startY = 0;
-  let suppressClick = false;
-
-  function renderPhoto() {
-    const photo = photos[currentIndex];
-    image.src = photo.src;
-    image.alt = photo.alt || "Portfolio portrait";
-    previewImage.src = photo.src;
-    previewImage.alt = photo.alt || "Portfolio portrait";
-    counter.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
-    previousButton.disabled = photos.length < 2;
-    nextButton.disabled = photos.length < 2;
-  }
-
-  function changePhoto(direction) {
-    if (photos.length < 2) return;
-
-    requestedIndex =
-      (requestedIndex + direction + photos.length) % photos.length;
-    if (transitionTimer !== null) window.clearTimeout(transitionTimer);
-
-    if (reducedMotion) {
-      currentIndex = requestedIndex;
-      renderPhoto();
-      return;
-    }
-
-    const token = ++transitionToken;
-    image.classList.add("is-changing");
-    transitionTimer = window.setTimeout(() => {
-      if (token !== transitionToken) return;
-      currentIndex = requestedIndex;
-      renderPhoto();
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() =>
-          image.classList.remove("is-changing"),
-        );
-      });
-    }, 180);
-  }
-
-  function openPreview() {
-    if (!preview.hidden) return;
-    previousFocus = document.activeElement;
-    preview.hidden = false;
-    preview.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    closeButton.focus();
-  }
-
-  function closePreview() {
-    if (preview.hidden) return;
-    preview.hidden = true;
-    preview.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-
-    if (previousFocus && typeof previousFocus.focus === "function") {
-      previousFocus.focus();
-    } else {
-      stage.focus();
-    }
-  }
-
-  previousButton.addEventListener("click", () => changePhoto(-1));
-  nextButton.addEventListener("click", () => changePhoto(1));
-
-  stage.addEventListener("click", () => {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
-    openPreview();
-  });
-
-  stage.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      changePhoto(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      changePhoto(1);
-    } else if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openPreview();
-    }
-  });
-
-  closeButtons.forEach((button) =>
-    button.addEventListener("click", closePreview),
-  );
-
-  preview.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closePreview();
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      changePhoto(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      changePhoto(1);
-    } else if (event.key === "Tab") {
-      event.preventDefault();
-      closeButton.focus();
-    }
-  });
-
-  stage.addEventListener(
-    "touchstart",
-    (event) => {
-      if (event.changedTouches.length !== 1) return;
-      startX = event.changedTouches[0].clientX;
-      startY = event.changedTouches[0].clientY;
-    },
-    { passive: true },
-  );
-
-  stage.addEventListener(
-    "touchend",
-    (event) => {
-      if (event.changedTouches.length !== 1) return;
-      const endX = event.changedTouches[0].clientX;
-      const endY = event.changedTouches[0].clientY;
-      const deltaX = endX - startX;
-      const deltaY = endY - startY;
-
-      if (
-        photos.length > 1 &&
-        Math.abs(deltaX) > 45 &&
-        Math.abs(deltaX) > Math.abs(deltaY)
-      ) {
-        changePhoto(deltaX < 0 ? 1 : -1);
-        suppressClick = true;
-        window.setTimeout(() => {
-          suppressClick = false;
-        }, 500);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu(true);
       }
-    },
-    { passive: true },
-  );
+    });
 
-  renderPhoto();
-});
+    if (typeof mobileQuery.addEventListener === 'function') {
+      mobileQuery.addEventListener('change', (event) => {
+        if (!event.matches) closeMenu();
+      });
+    } else if (typeof mobileQuery.addListener === 'function') {
+      mobileQuery.addListener((event) => {
+        if (!event.matches) closeMenu();
+      });
+    }
 
-/* Repeatable scroll reveals for page sections and cards */
-(() => {
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  if (reducedMotion || !("IntersectionObserver" in window)) {
-    return;
+    document.addEventListener('click', (event) => {
+      if (menuToggle.getAttribute('aria-expanded') !== 'true') return;
+      if (siteNav.contains(event.target) || menuToggle.contains(event.target)) return;
+      closeMenu();
+    });
   }
 
-  const sectionTargets = Array.from(
-    document.querySelectorAll("main > .section:not(.hero) > .container"),
-  );
+  const carousel = document.querySelector('[data-portrait-carousel]');
+  if (carousel) {
+    const stage = carousel.querySelector('[data-portrait-stage]');
+    const image = carousel.querySelector('[data-portrait-image]');
+    const indexLabel = carousel.querySelector('[data-portrait-index]');
+    const counter = carousel.querySelector('[data-portrait-counter]');
+    const previous = carousel.querySelector('[data-portrait-prev]');
+    const next = carousel.querySelector('[data-portrait-next]');
+    const dialog = carousel.querySelector('[data-portrait-dialog]');
+    const dialogImage = carousel.querySelector('[data-portrait-dialog-image]');
+    const closeDialog = carousel.querySelector('[data-portrait-close]');
 
-  //Animations for the cards within the sections have been disabled for now, as they were causing performance issues on some devices. If you want to re-enable them, uncomment the following lines and add the appropriate classes to your HTML elements.
-  // const cardTargets = Array.from(
-  //   document.querySelectorAll(
-  //     ".section-head, .skill-pill, .project-card, " +
-  //       ".journey-panel, .cert-item, .contact-grid > div, .resume-card",
-  //   ),
-  // );
+    const slides = [
+      { src: carousel.dataset.primarySrc, alt: carousel.dataset.primaryAlt || 'Portrait' },
+      { src: carousel.dataset.secondarySrc, alt: carousel.dataset.secondaryAlt || 'Second portrait' },
+    ].filter((slide) => Boolean(slide.src));
 
-  const cardTargets = Array.from(
-    document.querySelectorAll(
-      ".section-head, .skill-pill, " +
-        ".journey-panel, .contact-grid > div, .resume-card",
-    ),
-  );
+    let activeIndex = 0;
 
-  const targets = Array.from(new Set([...sectionTargets, ...cardTargets]));
+    const updatePortrait = (nextIndex) => {
+      if (!slides.length || !image) return;
+      activeIndex = (nextIndex + slides.length) % slides.length;
+      const slide = slides[activeIndex];
+      image.classList.add('is-changing');
 
-  if (!targets.length) return;
-
-  targets.forEach((target, index) => {
-    target.classList.add("reveal-on-scroll");
-    target.style.setProperty("--reveal-delay", `${(index % 4) * 65}ms`);
-  });
-
-  //Animation for the page sections and their cards as they enter the viewport
-  // const pageObserver = new IntersectionObserver(
-  //   (entries) => {
-  //     entries.forEach((entry) => {
-  //       if (entry.isIntersecting) {
-  //         entry.target.classList.add("is-visible");
-  //       } else {
-  //         entry.target.classList.remove("is-visible");
-  //       }
-  //     });
-  //   },
-  //   {
-  //     threshold: 0.08,
-  //     rootMargin: "0px 0px -35px 0px",
-  //   },
-  // );
-
-  const pageObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+      const preloaded = new Image();
+      preloaded.onload = () => {
+        image.src = slide.src;
+        image.alt = slide.alt;
+        image.classList.remove('is-changing');
+        if (dialogImage) {
+          dialogImage.src = slide.src;
+          dialogImage.alt = slide.alt;
         }
+      };
+      preloaded.onerror = () => image.classList.remove('is-changing');
+      preloaded.src = slide.src;
+
+      if (indexLabel) indexLabel.textContent = String(activeIndex + 1).padStart(2, '0');
+      if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      if (previous) previous.disabled = slides.length < 2;
+      if (next) next.disabled = slides.length < 2;
+    };
+
+    if (previous) previous.addEventListener('click', () => updatePortrait(activeIndex - 1));
+    if (next) next.addEventListener('click', () => updatePortrait(activeIndex + 1));
+
+    if (stage && dialog && typeof dialog.showModal === 'function') {
+      stage.addEventListener('click', () => {
+        if (dialogImage && slides[activeIndex]) {
+          dialogImage.src = slides[activeIndex].src;
+          dialogImage.alt = slides[activeIndex].alt;
+        }
+        dialog.showModal();
+        if (closeDialog) closeDialog.focus();
       });
-    },
-    {
-      threshold: 0.08,
-      rootMargin: "0px 0px -35px 0px",
-    },
-  );
 
-  document.documentElement.classList.add("js-reveal-enabled");
+      if (closeDialog) closeDialog.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => stage.focus());
+    } else if (stage) {
+      stage.addEventListener('click', () => {
+        const slide = slides[activeIndex];
+        if (slide) window.open(slide.src, '_blank', 'noopener,noreferrer');
+      });
+    }
 
-  targets.forEach((target) => pageObserver.observe(target));
+    if (slides.length < 2) {
+      if (previous) previous.disabled = true;
+      if (next) next.disabled = true;
+    }
+  }
+
+  const homeSections = document.querySelectorAll('main section[id]');
+  const homeNavLinks = document.querySelectorAll('.site-nav a[href*="#"]');
+  if ('IntersectionObserver' in window && homeSections.length && homeNavLinks.length) {
+    const linkById = new Map();
+    homeNavLinks.forEach((link) => {
+      const id = new URL(link.href, window.location.href).hash.slice(1);
+      if (id) linkById.set(id, link);
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        homeNavLinks.forEach((link) => link.removeAttribute('aria-current'));
+        const activeLink = linkById.get(entry.target.id);
+        if (activeLink) activeLink.setAttribute('aria-current', 'location');
+      });
+    }, { rootMargin: '-28% 0px -62% 0px', threshold: 0 });
+
+    homeSections.forEach((section) => observer.observe(section));
+  }
+
+  // One-time first-viewport fade. Native wheel, trackpad, touch and keyboard scrolling remain untouched.
+  const firstViewportDistance = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+  let firstScrollFadeComplete = prefersReducedMotion.matches || firstViewportDistance <= 0;
+  let fadeFrame = 0;
+
+  const updateFirstScrollFade = () => {
+    fadeFrame = 0;
+    if (firstScrollFadeComplete) return;
+
+    const currentScroll = Math.max(0, window.scrollY || window.pageYOffset || 0);
+    if (currentScroll <= 0) {
+      document.body.style.setProperty('--first-scroll-opacity', '1');
+      return;
+    }
+
+    if (currentScroll >= firstViewportDistance) {
+      firstScrollFadeComplete = true;
+      document.body.classList.remove('is-first-scroll-fading');
+      document.body.style.removeProperty('--first-scroll-opacity');
+
+      window.removeEventListener('scroll', onVerticalScroll);
+
+      return;
+    }
+
+    document.body.classList.add('is-first-scroll-fading');
+    const progress = Math.min(1, currentScroll / firstViewportDistance);
+    // Smooth easing: subtle beginning and gradual fade.
+    const easedProgress = progress * progress * (3 - 2 * progress);
+    const opacity = 1 - (0.24 * easedProgress);
+    document.body.style.setProperty('--first-scroll-opacity', opacity.toFixed(3));
+  };
+
+  const onVerticalScroll = () => {
+    if (firstScrollFadeComplete || fadeFrame) return;
+    fadeFrame = window.requestAnimationFrame(updateFirstScrollFade);
+  };
+
+  if (!firstScrollFadeComplete) {
+    window.addEventListener('scroll', onVerticalScroll, { passive: true });
+    if (window.scrollY > 0) updateFirstScrollFade();
+  }
+
+  // A delayed, reversible fade while the certificate rail is moving in either direction.
+  const certificateRail = document.getElementById('certificate-rail');
+  let certificateStartTimer = 0;
+  let certificateIdleTimer = 0;
+  let certificateScrollPending = false;
+
+  const clearCertificateFade = () => {
+    window.clearTimeout(certificateStartTimer);
+    window.clearTimeout(certificateIdleTimer);
+    certificateScrollPending = false;
+    if (certificateRail) certificateRail.classList.remove('is-horizontal-scrolling');
+  };
+
+  if (certificateRail && !prefersReducedMotion.matches) {
+    certificateRail.addEventListener('scroll', () => {
+      if (!certificateScrollPending) {
+        certificateScrollPending = true;
+        certificateStartTimer = window.setTimeout(() => {
+          certificateRail.classList.add('is-horizontal-scrolling');
+        }, 90);
+      }
+
+      window.clearTimeout(certificateIdleTimer);
+      certificateIdleTimer = window.setTimeout(() => {
+        certificateScrollPending = false;
+        window.clearTimeout(certificateStartTimer);
+        certificateRail.classList.remove('is-horizontal-scrolling');
+      }, 180);
+    }, { passive: true });
+  }
+
+  const handleMotionPreferenceChange = (event) => {
+    if (!event.matches) return;
+    firstScrollFadeComplete = true;
+    window.removeEventListener('scroll', onVerticalScroll);
+    document.body.classList.remove('is-first-scroll-fading');
+    document.body.style.removeProperty('--first-scroll-opacity');
+    clearCertificateFade();
+  };
+
+  if (typeof prefersReducedMotion.addEventListener === 'function') {
+    prefersReducedMotion.addEventListener('change', handleMotionPreferenceChange);
+  } else if (typeof prefersReducedMotion.addListener === 'function') {
+    prefersReducedMotion.addListener(handleMotionPreferenceChange);
+  }
+
+  /* Explicit Back to Top behaviour */
+  const backToTopLink = document.querySelector(".back-top");
+
+  if (backToTopLink) {
+    backToTopLink.addEventListener("click", (event) => {
+      const destination = new URL(backToTopLink.href, window.location.href);
+
+      // Let Django navigate normally from project detail pages.
+      if (
+        destination.origin !== window.location.origin ||
+        destination.pathname !== window.location.pathname ||
+        destination.hash !== "#top"
+      ) {
+        return;
+      }
+
+      // Replace the default anchor scrolling.
+      event.preventDefault();
+
+      // Keep the URL consistent.
+      window.history.replaceState(
+        window.history.state,
+        "",
+        destination.pathname + destination.search + "#top",
+      );
+
+      // Explicitly return to the document's actual top.
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+      });
+    });
+  }
 })();

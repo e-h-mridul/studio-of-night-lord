@@ -1,18 +1,82 @@
 {% extends "portfolio/base.html" %}
+
 {% block title %}{{ project.title }} | Studio of Night Lord{% endblock %}
+{% block meta_description %}{{ project.summary|default:project.title }}{% endblock %}
+{% block og_title %}{{ project.title }} | Studio of Night Lord{% endblock %}
+{% block og_description %}{{ project.summary|default:project.title }}{% endblock %}
+
 {% block content %}
-<section class="section detail-hero">
-  <div class="container">
-    <a class="text-link back-link" href="{% url 'portfolio:home' %}#work">← Back to all projects</a>
-    <p class="section-kicker">SELECTED WORK / PROJECT DETAIL</p>
-    <h1>{{ project.title }}</h1>
-    <p class="detail-summary">{{ project.summary }}</p>
-    <div class="detail-buttons">
-      {% if project.live_url %}<a class="button button-primary" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">Visit live project ↗</a>{% endif %}
-      {% if project.github_url %}<a class="button button-outline" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">View source code ↗</a>{% endif %}
+<section class="project-detail-view" aria-labelledby="project-detail-heading">
+  <div class="container project-detail">
+    <a class="back-link" href="{% url 'portfolio:home' %}#work"><span aria-hidden="true">&#8592;</span> Back to all projects</a>
+
+    <div class="detail-header-grid">
+      <div class="detail-title-block">
+        <p class="eyebrow"><span class="eyebrow-index">SELECTED PROJECT</span><span>Project details</span></p>
+        <h1 id="project-detail-heading">{{ project.title }}</h1>
+      </div>
+      <div class="detail-intro-block">
+        <p class="detail-summary">{{ project.summary }}</p>
+        {% if project.live_url or project.github_url %}
+        <div class="detail-buttons">
+          {% if project.live_url %}<a class="button button-primary" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">Visit live project <span aria-hidden="true">&#8599;</span></a>{% endif %}
+          {% if project.github_url %}<a class="button button-quiet" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">View source code <span aria-hidden="true">&#8599;</span></a>{% endif %}
+        </div>
+        {% endif %}
+      </div>
     </div>
-    <div class="detail-visual">{% if project.image %}<img src="{{ project.image.url }}" alt="Screenshot of {{ project.title }}">{% else %}<div class="project-placeholder detail-placeholder"><span>{{ project.title|first|upper }}</span><span class="project-placeholder-accent">✧</span></div>{% endif %}</div>
-    <div class="detail-body"><div><p class="section-kicker">THE STORY</p><h2>Behind the build<span>.</span></h2></div><div class="readable-copy">{% if project.description %}{{ project.description|linebreaks }}{% else %}<p>More project details coming soon.</p>{% endif %}{% if project.technologies %}<h3>Technology stack</h3><p>{{ project.technologies }}</p>{% endif %}</div></div>
+
+    {% if project.image %}
+    <div class="detail-visual project-detail-art project-art-image">
+      <img src="{{ project.image.url }}" alt="{{ project.title }} project preview" decoding="async" fetchpriority="high">
+    </div>
+    {% else %}
+    <div class="detail-visual project-detail-art {% if project.slug == 'farmqa' %}project-art-farmqa{% elif project.slug == 'studio-of-night-lord' %}project-art-portfolio{% else %}project-art-generic{% endif %}" role="img" aria-label="{{ project.title }} project artwork">
+      <div class="project-type-cover">
+        <span class="project-cover-index">{% if project.featured %}FEATURED PROJECT{% else %}SELECTED PROJECT{% endif %}</span>
+        {% if project.slug == 'farmqa' %}
+        <span class="farmqa-mark">F<span>Q</span></span>
+        {% elif project.slug == 'studio-of-night-lord' %}
+        <span class="nightlord-mark">NL</span>
+        {% endif %}
+        <span class="project-cover-title">{{ project.title }}</span>
+        {% if project.technologies %}<span class="project-cover-tech">{{ project.technologies }}</span>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="detail-body">
+      <div class="detail-body-heading">
+        <p class="eyebrow">Project description</p>
+        <h2>
+          {% if project.slug == 'farmqa' %}Built for <em>field decisions.</em>
+          {% elif project.slug == 'studio-of-night-lord' %}A portfolio built with <em>purpose.</em>
+          {% else %}Project <em>overview.</em>{% endif %}
+        </h2>
+      </div>
+      <div class="detail-body-content">
+        <div class="readable-copy">
+          {% if project.description %}{{ project.description|linebreaks }}{% endif %}
+        </div>
+        {% if project.technologies %}
+        <div class="detail-stack">
+          <h3>Technology stack</h3>
+          <p>{{ project.technologies }}</p>
+        </div>
+        {% endif %}
+        <div class="detail-stack">
+          <h3>Project information</h3>
+          <p>{% if project.featured %}Featured project{% else %}Selected project{% endif %}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-close">
+      <p>Have a question about {{ project.title }}?</p>
+      <div class="detail-buttons">
+        <a class="button button-primary" href="{% url 'portfolio:home' %}#contact">Contact me <span aria-hidden="true">&#8599;</span></a>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}
